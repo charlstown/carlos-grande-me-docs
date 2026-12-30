@@ -47,6 +47,13 @@ test.describe('SEO foundations', () => {
     const englishPath = '/resources/cheatsheets/my-8-levels-of-ai-development/';
     const spanishPath = `/es${englishPath}`;
     const pages = {};
+    const pageSitemaps = [];
+    page.on('request', (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname === englishPath + 'sitemap.xml' || pathname === spanishPath + 'sitemap.xml') {
+        pageSitemaps.push(pathname);
+      }
+    });
 
     for (const [language, path] of [['en', englishPath], ['es', spanishPath]]) {
       const response = await page.goto(path);
@@ -71,6 +78,7 @@ test.describe('SEO foundations', () => {
       pages[language] = { canonical, alternates };
     }
 
+    expect(pageSitemaps, 'Page translations must not be treated as sitemap roots').toEqual([]);
     for (const { alternates } of Object.values(pages)) {
       for (const language of ['en', 'es']) {
         expect(alternates.find((link) => link.language === language).href)

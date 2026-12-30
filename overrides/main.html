@@ -1,6 +1,20 @@
 <!-- Elements added to main will be displayed on all pages -->
 {% extends "base.html" %}
 
+{% block scripts %}
+  {# Material 9.7.1 treats alternate URLs as language roots and fetches a
+     sitemap under each. Our toggle already links directly to the translation.
+     Restore the SEO annotations after Material handles DOMContentLoaded. #}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const links = document.head.querySelectorAll('link[rel="alternate"][hreflang]')
+      links.forEach(link => link.removeAttribute('rel'))
+      setTimeout(() => links.forEach(link => link.rel = 'alternate'), 0)
+    }, { once: true })
+  </script>
+  {{ super() }}
+{% endblock %}
+
 {% block extrahead %}
 {{ super() }}
 {% if seo is defined %}

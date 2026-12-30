@@ -10,23 +10,29 @@
 <section class="tad-root" aria-label="Comparación de arquitecturas Transformer">
 <style>
 .tad-root {
-  --tad-surface: var(--md-default-bg-color, #fffdf8);
-  --tad-ink: var(--md-default-fg-color, #292d30);
-  --tad-muted: color-mix(in srgb, var(--tad-ink) 76%, var(--tad-surface));
-  --tad-edge: color-mix(in srgb, var(--tad-ink) 18%, var(--tad-surface));
+  --tad-surface: var(--md-default-bg-color, #fff);
+  --tad-ink: #5f6368;
+  --tad-machine-ink: #254540;
+  --tad-muted: var(--tad-ink);
+  --tad-edge: var(--md-default-fg-color--lightest, #dce2e1);
   --tad-result: #00695e;
   --tad-cycle: 9.6s;
+  --tad-accent: var(--md-accent-fg-color, #00bda4);
   margin: 1.5rem 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--md-text-font-family, system-ui, sans-serif);
 }
 
 [data-md-color-scheme="slate"] .tad-root {
+  --tad-machine-ink: #ecfffb;
+  --tad-ink: var(--md-default-fg-color, #f1f3f3);
   --tad-result: #75d9c6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(:has([data-md-color-scheme])) .tad-root {
-    --tad-surface: #151a20;
+    --tad-surface: #202326;
+    --tad-machine-ink: #ecfffb;
+    --tad-edge: #42494a;
     --tad-ink: #ece9e1;
     --tad-result: #75d9c6;
   }
@@ -46,6 +52,7 @@
   border-radius: 16px;
   background: var(--tad-surface);
   color: var(--tad-ink);
+  font: inherit;
 }
 
 .tad-root .tad-panel:modal {
@@ -72,7 +79,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 4px;
   padding: 4px 0;
   background: var(--tad-surface);
 }
@@ -86,7 +93,9 @@
 
 .tad-root .tad-heading {
   margin: 0;
-  font-size: clamp(19px, 2.8vw, 26px);
+  min-width: 0;
+  margin-right: auto;
+  font-size: clamp(17px, 2.5vw, 22px);
   font-weight: 740;
   line-height: 1.2;
 }
@@ -101,26 +110,26 @@
 .tad-root .tad-panel:modal .tad-sub { margin-top: 8px; }
 
 .tad-root .tad-expand {
-  flex: 0 0 44px;
+  flex: 0 0 48px;
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--tad-edge);
-  border-radius: 9px;
+  border: 0;
+  border-radius: 8px;
   background: var(--tad-surface);
   color: var(--tad-ink);
   cursor: pointer;
 }
 
-.tad-root .tad-expand:hover { border-color: var(--tad-result); }
+.tad-root .tad-expand:hover { color: var(--tad-accent); }
 .tad-root .tad-expand:focus-visible { outline: 2px solid var(--tad-result); outline-offset: 2px; }
 
 .tad-root .tad-expand svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 25px;
+  height: 25px;
   margin: 0;
 }
 
@@ -140,7 +149,7 @@
 
 .tad-root .tad-flow {
   --tad-label-height: 18px;
-  --tad-travel-height: 40px;
+  --tad-travel-height: 48px;
   --tad-belt-height: 7px;
   --tad-lane-height: calc(var(--tad-label-height) + var(--tad-travel-height) + var(--tad-belt-height));
   --tad-machine-height: 56px;
@@ -193,7 +202,7 @@
   text-align: center;
 }
 
-.tad-root .tad-token-group { white-space: nowrap; }
+.tad-root .tad-token-group { display: inline-block; max-width: 100%; }
 
 .tad-root .tad-out .tad-token {
   background: color-mix(in srgb, var(--tad-result) 7%, var(--tad-surface));
@@ -219,31 +228,17 @@
   grid-row: 1;
   gap: 4px;
   height: var(--tad-machine-height);
-  border: 1px solid #987c58;
-  border-radius: 12px;
-  background: #e9d4ae;
-  box-shadow: inset 0 -4px #dac099;
-  color: #4b4032;
-  font-size: 13px;
-  font-weight: 740;
+  border: 1px solid color-mix(in srgb, var(--tad-result) 48%, var(--tad-surface));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tad-result) 18%, var(--tad-surface));
+  box-shadow: inset 0 -4px color-mix(in srgb, var(--tad-result) 32%, var(--tad-surface));
+  color: var(--tad-machine-ink);
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.15;
 }
 
-.tad-root .tad-machine--encoder { grid-row: 3; justify-self: start; width: 78%; }
-.tad-root .tad-machine--decoder { justify-self: end; width: 87%; }
-
-.tad-root .tad-eyes {
-  display: flex;
-  gap: 6px;
-}
-
-.tad-root .tad-eyes::before, .tad-root .tad-eyes::after {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #53625b;
-}
+.tad-root .tad-machine--encoder { grid-row: 3; }
 
 .tad-root .tad-slot {
   position: absolute;
@@ -251,7 +246,7 @@
   width: 5px;
   height: var(--tad-travel-height);
   border-radius: 3px;
-  background: #685844;
+  background: var(--tad-muted);
 }
 
 .tad-root .tad-slot--in { left: -1px; }
@@ -281,6 +276,27 @@
   transform: rotate(45deg);
 }
 
+.tad-root .tad-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tad-root .tad-play[hidden] { display: none; }
+.tad-root .tad-play:hover { color: var(--tad-result); }
+.tad-root .tad-play:focus-visible { outline: 2px solid var(--tad-result); }
+.tad-root .tad-play svg { width: 22px; height: 22px; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tad-root .tad-play { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .tad-root .tad-in .tad-token { animation: tad-enter var(--tad-cycle) ease-in-out infinite; }
   .tad-root .tad-out .tad-token { animation: tad-exit var(--tad-cycle) ease-in-out infinite; }
@@ -302,29 +318,37 @@
 }
 
 @keyframes tad-slot-signal {
-  0%, 32%, 36%, 100% { background-color: #685844; }
-  34% { background-color: #c68a30; }
+  0%, 32%, 36%, 100% { background-color: var(--tad-muted); }
+  34% { background-color: var(--tad-accent); }
 }
 
 @keyframes tad-link-signal {
   0%, 32%, 36%, 100% { color: var(--tad-muted); }
   34% { color: var(--tad-result); }
 }
+
+.tad-root .tad-paused :is(.tad-token, .tad-link, .tad-slot) { animation-play-state: paused; }
+.tad-root .tad-resume, .tad-root .tad-paused .tad-pause { display: none; }
+.tad-root .tad-paused .tad-resume { display: block; }
 </style>
 <dialog class="tad-panel" aria-label="Las familias Transformer" open>
   <div class="tad-inner">
     <header class="tad-toolbar">
       <p class="tad-heading">Las familias Transformer</p>
+      <button class="tad-play" type="button" aria-label="Pausar animación" title="Pausar animación" hidden>
+        <svg class="tad-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+        <svg class="tad-resume" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4L20 12L6 20Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
       <button class="tad-expand" type="button" aria-label="Ampliar diagrama" aria-pressed="false">
         <svg class="tad-open-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <svg class="tad-close-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
       </button>
     </header>
-    <p class="tad-sub">La misma entrada puede servir para clasificar, traducir o continuar un texto.</p>
+    <p class="tad-sub">La misma entrada puede servir para clasificar, continuar o traducir un texto.</p>
 
     <div class="tad-row">
       <p class="tad-row-title">Encoder-only</p>
-      <p class="tad-description">Representa el texto para una tarea como la clasificación.</p>
+      <p class="tad-description">Una capa de clasificación usa la representación del encoder para identificar la película.</p>
       <div class="tad-flow">
         <div class="tad-lane tad-in">
           <span class="tad-tag">Entrada</span>
@@ -332,38 +356,12 @@
           <span class="tad-belt" aria-hidden="true"></span>
         </div>
         <div class="tad-machine" aria-hidden="true">
-          <span class="tad-eyes"></span>Encoder
+          Encoder
           <span class="tad-slot tad-slot--in"></span><span class="tad-slot tad-slot--out"></span>
         </div>
         <div class="tad-lane tad-out">
           <span class="tad-tag">Clasificar</span>
           <div class="tad-port"><span class="tad-token">Toy Story</span></div>
-          <span class="tad-belt" aria-hidden="true"></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="tad-row">
-      <p class="tad-row-title">Encoder-decoder</p>
-      <p class="tad-description">El encoder representa la entrada y el decoder genera otra secuencia.</p>
-      <div class="tad-flow tad-flow--pair">
-        <div class="tad-lane tad-in">
-          <span class="tad-tag">Entrada</span>
-          <div class="tad-port"><span class="tad-token">Hasta el <span class="tad-token-group">infinito y</span></span></div>
-          <span class="tad-belt" aria-hidden="true"></span>
-        </div>
-        <div class="tad-machine tad-machine--encoder" aria-hidden="true">
-          <span class="tad-eyes"></span>Encoder
-          <span class="tad-slot tad-slot--in"></span>
-        </div>
-        <span class="tad-link" aria-hidden="true"></span>
-        <div class="tad-machine tad-machine--decoder" aria-hidden="true">
-          <span class="tad-eyes"></span>Decoder
-          <span class="tad-slot tad-slot--out"></span>
-        </div>
-        <div class="tad-lane tad-out">
-          <span class="tad-tag">Traducir</span>
-          <div class="tad-port"><span class="tad-token" lang="en">To infinity and...</span></div>
           <span class="tad-belt" aria-hidden="true"></span>
         </div>
       </div>
@@ -379,12 +377,38 @@
           <span class="tad-belt" aria-hidden="true"></span>
         </div>
         <div class="tad-machine" aria-hidden="true">
-          <span class="tad-eyes"></span>Decoder
+          Decoder
           <span class="tad-slot tad-slot--in"></span><span class="tad-slot tad-slot--out"></span>
         </div>
         <div class="tad-lane tad-out">
           <span class="tad-tag">Continuar</span>
           <div class="tad-port"><span class="tad-token">más allá</span></div>
+          <span class="tad-belt" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tad-row">
+      <p class="tad-row-title">Encoder-decoder</p>
+      <p class="tad-description">El encoder representa la entrada y el decoder genera otra secuencia.</p>
+      <div class="tad-flow tad-flow--pair">
+        <div class="tad-lane tad-in">
+          <span class="tad-tag">Entrada</span>
+          <div class="tad-port"><span class="tad-token">Hasta el <span class="tad-token-group">infinito y</span></span></div>
+          <span class="tad-belt" aria-hidden="true"></span>
+        </div>
+        <div class="tad-machine tad-machine--encoder" aria-hidden="true">
+          Encoder
+          <span class="tad-slot tad-slot--in"></span>
+        </div>
+        <span class="tad-link" aria-hidden="true"></span>
+        <div class="tad-machine tad-machine--decoder" aria-hidden="true">
+          Decoder
+          <span class="tad-slot tad-slot--out"></span>
+        </div>
+        <div class="tad-lane tad-out">
+          <span class="tad-tag">Traducir</span>
+          <div class="tad-port"><span class="tad-token" lang="en">To infinity and...</span></div>
           <span class="tad-belt" aria-hidden="true"></span>
         </div>
       </div>
@@ -396,6 +420,13 @@
   const root = document.currentScript.closest('.tad-root');
   const panel = root.querySelector('.tad-panel');
   const expand = root.querySelector('.tad-expand');
+  const play = root.querySelector('.tad-play');
+  play.hidden = false;
+  play.addEventListener('click', () => {
+    const paused = panel.classList.toggle('tad-paused');
+    play.title = paused ? 'Reanudar animación' : 'Pausar animación';
+    play.setAttribute('aria-label', play.title);
+  });
   const scrollRoot = document.documentElement;
   let previousPage = null;
   let removalObserver;
@@ -448,13 +479,6 @@
   panel.addEventListener('cancel', (event) => {
     event.preventDefault();
     closeExpanded();
-  });
-
-  panel.addEventListener('keydown', (event) => {
-    if (previousPage && event.key === 'Tab') {
-      event.preventDefault();
-      expand.focus({ preventScroll: true });
-    }
   });
 })();
 </script>
