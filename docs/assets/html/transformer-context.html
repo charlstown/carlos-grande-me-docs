@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cómo utiliza el contexto cada Transformer</title>
+  <style>body { margin: 0; padding: 24px; background: #f5f6f6; } @media (prefers-color-scheme: dark) { body { background: #151719; } }</style>
+</head>
+<body>
+<!--8<-- [start:diagram]-->
+<style>
+    .tf-example { --tf-accent: var(--md-accent-fg-color, #00bda4); --tf-surface: var(--md-default-bg-color, #fff); --tf-ink: #5f6368; --tf-line: var(--md-default-fg-color--lightest, #dce2e1); font-family: var(--md-text-font-family, system-ui, sans-serif); color: var(--tf-ink); }
+    @media (prefers-color-scheme: dark) { .tf-example { --tf-surface: var(--md-default-bg-color, #202326); --tf-ink: var(--md-default-fg-color, #f1f3f3); --tf-accent: var(--md-accent-fg-color, #00bda4); --tf-line: var(--md-default-fg-color--lightest, #42494a); } }
+    [data-md-color-scheme="default"] .tf-example { --tf-ink: #5f6368; --tf-accent: var(--md-accent-fg-color, #00bda4); }
+    [data-md-color-scheme="slate"] .tf-example { --tf-ink: var(--md-default-fg-color, #f1f3f3); --tf-accent: var(--md-accent-fg-color, #00bda4); }
+    .tf-example *, .tf-example *::before, .tf-example *::after { box-sizing: border-box; }
+    .tf-example .tf-panel {
+      position: relative; container-type: inline-size; inset: auto; width: 100%; max-width: 1100px;
+      padding: 0; margin: 1.5rem auto; border: 1px solid var(--tf-line);
+      border-radius: 16px; background: var(--tf-surface); color: var(--tf-ink);
+      font: inherit;
+    }
+    .tf-example .tf-panel:modal {
+      position: fixed; inset: 0; margin: 0; height: 100%; max-height: none;
+      max-width: none; overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 0;
+    }
+    .tf-example .tf-panel::backdrop { background: var(--tf-surface); }
+    .tf-example .tf-expand {
+      position: absolute; right: 10px; top: 10px; z-index: 1;
+      display: grid; place-items: center; width: 48px; height: 48px;
+      border: none; border-radius: 8px; background: var(--tf-surface);
+      color: inherit; cursor: pointer; padding: 0;
+    }
+    .tf-example .tf-panel:modal .tf-expand { position: fixed; }
+    .tf-example .tf-expand:hover { color: var(--tf-accent); }
+    .tf-example .tf-expand:focus-visible { outline: 2px solid var(--tf-accent); }
+    .tf-example .tf-expand svg { width: 25px; height: 25px; margin: 0; }
+    .tf-example .tf-close-icon, .tf-example [aria-pressed="true"] .tf-open-icon { display: none; }
+    .tf-example [aria-pressed="true"] .tf-close-icon { display: block; }
+    .tf-example .tf-inner {
+      max-width: 1000px; margin: auto; padding: 18px clamp(12px, 3cqw, 28px);
+      font-size: clamp(14px, 2.2cqw, 18px); line-height: 1.35;
+    }
+    .tf-example .tf-panel:modal .tf-inner { display: grid; align-content: center; min-height: 100%; }
+    .tf-example .tf-title { padding-right: 44px; font-size: 1.25em; font-weight: 700; }
+    .tf-example .tf-flow {
+      display: grid; align-items: center; text-align: center;
+      grid-template-columns: 35% 1fr 30% 1fr 21%;
+      padding: 3em 0 1.75em;
+    }
+    .tf-example .tf-pair {
+      grid-template-columns: 34% 1fr 16% 13% 16% 1fr 13%;
+      padding-top: 4.5em;
+    }
+    .tf-example :is(.tf-input, .tf-output, .tf-block, .tf-cross) { position: relative; }
+    .tf-example .tf-label {
+      position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+      font-size: .86em; font-weight: 500; white-space: nowrap;
+    }
+    .tf-example .tf-words { display: flex; justify-content: center; gap: .25em; }
+    .tf-example .tf-words span {
+      border: 1px solid var(--tf-accent); border-radius: 6px; padding: .35em .4em;
+      background: color-mix(in srgb, var(--tf-accent) 7%, var(--tf-surface));
+      font-weight: 550;
+    }
+    .tf-example .tf-words .tf-focus {
+      background: color-mix(in srgb, var(--tf-accent) 20%, var(--tf-surface));
+      box-shadow: inset 0 -3px var(--tf-accent); font-weight: 750;
+    }
+    .tf-example .tf-words .tf-hidden { background: transparent; border: 1px dashed currentColor; }
+    .tf-example .tf-block {
+      display: grid; align-content: center; gap: 3px; min-height: 4.4em;
+      border: 1px solid color-mix(in srgb, var(--tf-accent) 60%, var(--tf-ink));
+      border-radius: 8px; padding: 6px; font-weight: 700;
+      background: color-mix(in srgb, var(--tf-accent) 15%, var(--tf-surface));
+      box-shadow: inset 0 -4px color-mix(in srgb, var(--tf-accent) 30%, var(--tf-surface));
+    }
+    .tf-example .tf-detail { font-size: .86em; font-weight: 450; }
+    .tf-example .tf-arrow {
+      display: block; position: relative; height: 1.5px; background: currentColor;
+      margin: 0 4px;
+    }
+    .tf-example .tf-arrow::after {
+      content: ""; position: absolute; top: 50%; right: 0; width: 7px; height: 7px;
+      border: solid currentColor; border-width: 1.5px 1.5px 0 0;
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .tf-example .tf-cross .tf-label { white-space: normal; line-height: 1.1; }
+    .tf-example .tf-prefix {
+      display: grid; justify-items: center; position: absolute; left: 50%; bottom: 100%;
+      transform: translateX(-50%); font-size: .9em;
+    }
+    .tf-example .tf-prefix .tf-arrow { width: 16px; margin: 11px 0; transform: rotate(90deg); }
+    .tf-example .tf-note { padding-top: 12px; border-top: 1px solid var(--tf-line); font-size: .93em; }
+    @container (max-width: 619px) {
+      .tf-example .tf-flow {
+        grid-template-columns: 1fr; justify-items: center; gap: 0; padding: 2.6em 0 1.2em;
+      }
+      .tf-example .tf-block { width: 174px; min-height: 3.8em; }
+      .tf-example .tf-arrow { width: 22px; margin: 15px 0; transform: rotate(90deg); }
+      .tf-example .tf-cross { margin: 6px 0; }
+      .tf-example .tf-cross .tf-label { bottom: 50%; left: 100%; transform: translateY(50%); }
+      .tf-example .tf-output .tf-label {
+        position: static; transform: none; display: block; margin-bottom: 3px;
+      }
+      .tf-example .tf-pair .tf-block { width: 96px; }
+      .tf-example .tf-prefix {
+        left: 100%; bottom: 50%; transform: translateY(50%);
+        display: flex; flex-direction: row-reverse; align-items: center;
+      }
+      .tf-example .tf-prefix .tf-words { flex-direction: column; }
+      .tf-example .tf-prefix .tf-arrow { margin: 0 5px; transform: rotate(180deg); }
+    }
+</style>
+<template id="tf-expand-template">
+    <button class="tf-expand" type="button" aria-label="Ampliar diagrama" aria-pressed="false">
+      <svg class="tf-open-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="tf-close-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+</template>
+<script>
+(() => {
+function attachTransformerControls(root) {
+  const panel = root.querySelector('.tf-panel');
+  const expand = document.getElementById('tf-expand-template').content.firstElementChild.cloneNode(true);
+  panel.prepend(expand);
+  const scrollRoot = document.documentElement;
+  let previousPage = null;
+  let removalObserver;
+
+  function restorePage() {
+    const { overflow, x, y, focus } = previousPage;
+    previousPage = null;
+    removalObserver.disconnect();
+    scrollRoot.style.overflow = overflow;
+    window.scrollTo({ left: x, top: y, behavior: 'instant' });
+    if (focus?.isConnected) focus.focus({ preventScroll: true });
+  }
+
+  function closeExpanded() {
+    panel.close();
+    panel.show();
+    panel.scrollTop = 0;
+    expand.setAttribute('aria-pressed', 'false');
+    expand.setAttribute('aria-label', 'Ampliar diagrama');
+    restorePage();
+  }
+
+  function openExpanded() {
+    if (document.querySelector('.tf-panel:modal')) return;
+    previousPage = {
+      overflow: scrollRoot.style.overflow,
+      x: window.scrollX,
+      y: window.scrollY,
+      focus: document.activeElement
+    };
+
+    scrollRoot.style.overflow = 'hidden';
+    panel.close();
+    panel.showModal();
+    expand.setAttribute('aria-pressed', 'true');
+    expand.setAttribute('aria-label', 'Cerrar vista ampliada');
+    expand.focus({ preventScroll: true });
+
+    removalObserver = new MutationObserver(() => {
+      if (!panel.isConnected) restorePage();
+    });
+    removalObserver.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  expand.addEventListener('click', () => {
+    if (previousPage) closeExpanded();
+    else openExpanded();
+  });
+
+  panel.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeExpanded();
+  });
+
+  panel.addEventListener('keydown', (event) => {
+    if (previousPage && event.key === 'Tab') {
+      event.preventDefault();
+      expand.focus({ preventScroll: true });
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.tf-example').forEach(attachTransformerControls);
+}, { once: true });
+})();
+</script>
+<!--8<-- [end:diagram]-->
+<!--8<-- [start:encoder]-->
+<section class="tf-example" lang="es" aria-label="Encoder-only">
+  <dialog class="tf-panel" aria-label="Encoder-only" open>
+    <div class="tf-inner">
+      <div class="tf-title">Encoder-only</div>
+      <div class="tf-flow">
+        <div class="tf-input">
+          <span class="tf-label">Entrada</span>
+          <div class="tf-words">
+            <span>El</span><span class="tf-focus">gato</span><span>come</span><span>pescado</span>
+          </div>
+        </div>
+        <span class="tf-arrow" aria-hidden="true"></span>
+        <div class="tf-block">Encoder<span class="tf-detail">Atención bidireccional</span></div>
+        <span class="tf-arrow" aria-hidden="true"></span>
+        <div class="tf-output">
+          <span class="tf-label">Salida para «gato»</span>
+          <strong>(0.307, −0.254, …)</strong>
+        </div>
+      </div>
+      <div class="tf-note">El vector de «gato» incorpora información de ambos lados de la frase. Los valores son ilustrativos.</div>
+    </div>
+  </dialog>
+</section>
+<!--8<-- [end:encoder]-->
+<!--8<-- [start:decoder]-->
+<section class="tf-example" lang="es" aria-label="Decoder-only">
+  <dialog class="tf-panel" aria-label="Decoder-only" open>
+    <div class="tf-inner">
+      <div class="tf-title">Decoder-only</div>
+      <div class="tf-flow">
+        <div class="tf-input">
+          <span class="tf-label">Entrada</span>
+          <div class="tf-words">
+            <span>El</span><span>gato</span><span class="tf-focus">come</span><span class="tf-hidden">pescado</span>
+          </div>
+        </div>
+        <span class="tf-arrow" aria-hidden="true"></span>
+        <div class="tf-block">Decoder<span class="tf-detail">Atención causal</span></div>
+        <span class="tf-arrow" aria-hidden="true"></span>
+        <div class="tf-output">
+          <span class="tf-label">Predicción</span>
+          <strong>pescado</strong>
+        </div>
+      </div>
+      <div class="tf-note">Desde «come», el decoder solo puede consultar «El gato come». El token «pescado» queda oculto.</div>
+    </div>
+  </dialog>
+</section>
+<!--8<-- [end:decoder]-->
+<!--8<-- [start:pair]-->
+<section class="tf-example" lang="es" aria-label="Encoder-decoder">
+  <dialog class="tf-panel" aria-label="Encoder-decoder" open>
+    <div class="tf-inner">
+      <div class="tf-title">Encoder-decoder</div>
+      <div class="tf-flow tf-pair">
+        <div class="tf-input">
+          <span class="tf-label">Entrada</span>
+          <div class="tf-words">
+            <span>El</span><span>gato</span><span>come</span><span>pescado</span>
+          </div>
+        </div>
+        <span class="tf-arrow" aria-hidden="true"></span>
+        <div class="tf-block">Encoder</div>
+        <div class="tf-cross">
+          <span class="tf-label">Atención cruzada</span>
+          <span class="tf-arrow" aria-hidden="true"></span>
+        </div>
+        <div class="tf-block">
+          <div class="tf-prefix">
+            <div class="tf-words" lang="en"><span>The</span><span>cat</span></div>
+            <span class="tf-arrow" aria-hidden="true"></span>
+          </div>
+          Decoder
+        </div>
+        <span class="tf-arrow" aria-hidden="true"></span>
+        <div class="tf-output">
+          <span class="tf-label">Predicción</span>
+          <strong lang="en">eats</strong>
+        </div>
+      </div>
+      <div class="tf-note">Para predecir «eats», el decoder consulta toda la frase original y la traducción «The cat».</div>
+    </div>
+  </dialog>
+</section>
+<!--8<-- [end:pair]-->
+</body>
+</html>

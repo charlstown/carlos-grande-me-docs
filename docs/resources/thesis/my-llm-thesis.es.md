@@ -97,6 +97,9 @@ Un **encoder** transforma la entrada en una representación numérica útil para
 
 Un modelo **encoder-only** utiliza el bloque codificador del Transformer como base, sin incorporar un bloque decodificador. Puede añadir una salida específica para cada tarea. En los encoders bidireccionales, cada token puede atender tanto al contexto anterior como al posterior.
 
+--8<-- "assets/html/transformer-context.html:diagram"
+--8<-- "assets/html/transformer-context.html:encoder"
+
 Podemos imaginarlo como la parte que «lee» la frase y representa cada elemento dentro de su contexto. Por ejemplo, «banco» puede tener vectores distintos en «Me senté en el banco» y «Pedí un préstamo al banco», aunque la palabra se escriba exactamente igual.
 
 Esto permite comparar representaciones por **características aprendidas relacionadas con el significado y el contexto**, más allá de contar letras o comparar cómo se escriben las palabras. La función del encoder es transformar la entrada en información útil para la tarea que viene después.
@@ -114,6 +117,8 @@ En 2018, Google presentó [*BERT: Pre-training of deep bidirectional transformer
 Un **decoder** genera una secuencia de salida paso a paso. En el Transformer original, por ejemplo, el decoder generaba la traducción de una frase a partir de la representación que le proporcionaba el encoder y de lo que ya había traducido.
 
 Un modelo **decoder-only** utiliza como base el bloque decodificador del Transformer, sin incorporar un encoder ni la capa de atención que conectaba ambos bloques. Utiliza **atención causal**, lo que significa que cada token puede atender a sí mismo y a los anteriores, pero no a los que vienen después.
+
+--8<-- "assets/html/transformer-context.html:decoder"
 
 ??? info "¿Por qué ocultar lo que viene después?"
 
@@ -136,6 +141,8 @@ Al traducir al inglés «El banco estaba recién pintado» y «El banco me conce
 Mediante la **atención cruzada**, el decoder puede consultar en cada paso las representaciones que ha generado el encoder y dar más peso a unas que a otras. En nuestro ejemplo, aunque el decoder solo haya escrito «The», ya tiene acceso a la información que aportan «recién pintado» o «me concedió un préstamo».
 
 La **atención causal** se aplica a la traducción que el decoder está escribiendo. Así que, para generar el siguiente token, puede utilizar tanto lo que lleva traducido como **la frase original completa**, incluidas las partes que todavía no ha traducido.
+
+--8<-- "assets/html/transformer-context.html:pair"
 
 ??? info "¿Qué le pasa el encoder al decoder?"
 
