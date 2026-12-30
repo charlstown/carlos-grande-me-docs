@@ -190,14 +190,6 @@ En «El gato come», por ejemplo, el *router* de la primera capa podría elegir 
 - Modelos de texto.
 - Modelos multimodales: texto, imagen, audio o vídeo.
 
-### 2.4 Características para comparalos
-
-- Tamaño y número de parámetros.
-- Ventana de contexto.
-- Modalidades admitidas.
-- Capacidades y limitaciones.
-
-
 ---
 
 ## 3. Cómo se representa la información
