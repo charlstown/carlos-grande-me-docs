@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Del vídeo a los vectores</title>
+  <style>body { margin: 0; padding: 24px; background: #f5f6f6; } @media (prefers-color-scheme: dark) { body { background: #151719; } }</style>
+</head>
+<body>
+<!--8<-- [start:diagram]-->
+<section class="tube-deck" lang="es" aria-label="Cómo se vectoriza un vídeo">
+  <style>
+    .tube-deck { --tube-accent: var(--md-accent-fg-color, #00bda4); --tube-surface: var(--md-default-bg-color, #fff); --tube-ink: #5f6368; --tube-line: var(--md-default-fg-color--lightest, #dce2e1); font-family: var(--md-text-font-family, system-ui, sans-serif); color: var(--tube-ink); }
+    @media (prefers-color-scheme: dark) { .tube-deck { --tube-surface: var(--md-default-bg-color, #202326); --tube-ink: var(--md-default-fg-color, #f1f3f3); --tube-accent: var(--md-accent-fg-color, #00bda4); --tube-line: var(--md-default-fg-color--lightest, #42494a); } }
+    [data-md-color-scheme="default"] .tube-deck { --tube-ink: #5f6368; --tube-accent: var(--md-accent-fg-color, #00bda4); }
+    [data-md-color-scheme="slate"] .tube-deck { --tube-ink: var(--md-default-fg-color, #f1f3f3); --tube-accent: var(--md-accent-fg-color, #00bda4); }
+    .tube-deck *, .tube-deck *::before, .tube-deck *::after { box-sizing: border-box; }
+    .tube-deck .tube-panel {
+      position: relative; inset: auto; width: 100%; max-width: 1100px;
+      padding: 0; margin: 1.5rem auto; border: 1px solid var(--tube-line);
+      border-radius: 16px; background: var(--tube-surface); color: var(--tube-ink);
+      font: inherit;
+    }
+    .tube-deck .tube-panel:modal {
+      position: fixed; inset: 0; margin: 0; height: 100%; max-height: none;
+      max-width: none; overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 0;
+    }
+    .tube-deck .tube-panel::backdrop { background: var(--tube-surface); }
+    .tube-deck .tube-expand {
+      position: absolute; right: 10px; top: 10px; z-index: 1;
+      display: grid; place-items: center; width: 48px; height: 48px;
+      border: none; border-radius: 8px; background: var(--tube-surface);
+      color: inherit; cursor: pointer; padding: 0;
+    }
+    .tube-deck .tube-panel:modal .tube-expand { position: fixed; }
+    .tube-deck .tube-expand:hover { color: var(--tube-accent); }
+    .tube-deck .tube-expand:focus-visible { outline: 2px solid var(--tube-accent); }
+    .tube-deck .tube-expand svg { width: 25px; height: 25px; margin: 0; }
+    .tube-deck .tube-close-icon, .tube-deck [aria-pressed="true"] .tube-open-icon { display: none; }
+    .tube-deck [aria-pressed="true"] .tube-close-icon { display: block; }
+
+    .tube-deck .tube-panel { container-type: inline-size; }
+    .tube-deck .tube-content {
+      --edge: color-mix(in srgb, var(--tube-accent) 70%, var(--tube-ink));
+      --tint: color-mix(in srgb, var(--tube-accent) 13%, var(--tube-surface));
+      max-width: 1060px; margin: auto; padding: 22px 12px 16px;
+      text-align: center; font-size: clamp(14px, 2.1cqw, 18px); line-height: 1.4;
+    }
+    .tube-deck .tube-panel:modal .tube-content { display: grid; align-content: center; min-height: 100%; }
+    .tube-deck .tube-title { display: block; padding: 0 46px; font-size: 1.14em; }
+    .tube-deck .tube-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 20px 0 12px; }
+    .tube-deck .tube-controls button { border-radius: 6px; border: 1px solid var(--tube-line); padding: 6px 12px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    .tube-deck .tube-controls button[aria-pressed="true"], .tube-deck .tube-controls button:hover { border-color: var(--edge); background: var(--tint); }
+    .tube-deck .tube-controls button:focus-visible, .tube-deck .tube-scroll:focus-visible { outline: 2px solid var(--edge); }
+    .tube-deck .tube-scroll { overflow-x: auto; min-width: 0; }
+    .tube-deck .tube-scroll svg { display: block; width: 100%; min-width: 644px; margin: 0; }
+    .tube-deck .tube-scroll text { fill: currentColor; text-anchor: middle; font-size: 16px; }
+    .tube-deck .tube-scroll .tube-label { font-weight: 700; font-size: 17px; }
+    .tube-deck .tube-frame { color: var(--tube-ink); }
+    .tube-deck .tube-frame.tube-on { color: var(--edge); }
+    .tube-deck .tube-frame.tube-on rect { fill: var(--tint); stroke-width: 2; }
+    .tube-deck .tube-vector { opacity: .3; }
+    .tube-deck .tube-vector.tube-on { color: var(--edge); opacity: 1; }
+    .tube-deck .tube-note { border-top: 1px solid var(--tube-line); padding: 12px 6px 0; text-align: left; }
+    .tube-deck .tube-hint { display: none; }
+    @container (max-width: 668px) {
+      .tube-deck .tube-hint { display: block; font-size: .9em; margin-bottom: 8px; }
+    }
+    @container (max-width: 500px) {
+      .tube-deck .tube-controls span { width: 100%; }
+      .tube-deck .tube-title { text-align: left; padding-left: 4px; }
+    }
+  </style>
+  <dialog class="tube-panel" aria-label="Del vídeo a los vectores" open>
+    <button class="tube-expand" type="button" aria-label="Ampliar diagrama" aria-pressed="false">
+      <svg class="tube-open-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="tube-close-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="tube-content">
+      <strong class="tube-title">De ocho fotogramas a una secuencia de vectores</strong>
+      <div class="tube-controls" role="group" aria-label="Selecciona dos fotogramas consecutivos">
+        <span>Fotogramas</span>
+        <button type="button" aria-pressed="true">1–2</button>
+        <button type="button" aria-pressed="false">3–4</button>
+        <button type="button" aria-pressed="false">5–6</button>
+        <button type="button" aria-pressed="false">7–8</button>
+      </div>
+      <span class="tube-hint">Desliza para ver la proyección y los vectores →</span>
+      <div class="tube-scroll" tabindex="0" role="region" aria-label="Recorrido horizontal de izquierda a derecha">
+        <svg viewBox="0 0 720 280" role="img" aria-labelledby="video-tubelets-title video-tubelets-desc">
+          <title id="video-tubelets-title">Del cuboide de vídeo a los vectores</title>
+          <desc id="video-tubelets-desc">Una región de 16 por 16 píxeles en dos fotogramas consecutivos forma un bloque de 1.536 valores RGB que una proyección lineal transforma en un vector.</desc>
+          <defs>
+            <pattern id="tube-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+              <path d="M8 0H0V8" fill="none" stroke="currentColor" opacity=".42"/>
+            </pattern>
+            <pattern id="tube-pixels" width="4" height="4" patternUnits="userSpaceOnUse">
+              <path d="M4 0H0V4" fill="none" stroke="currentColor" opacity=".55"/>
+            </pattern>
+            <g id="tube-arrow" fill="currentColor">
+              <path d="M0 -1H19V-5L26 0L19 5V1H0Z"/>
+            </g>
+            <g id="tube-column" fill="currentColor">
+              <rect y="0" width="20" height="8" rx="1"/>
+              <rect y="10" width="20" height="8" rx="1"/>
+              <rect y="20" width="20" height="8" rx="1"/>
+              <rect y="30" width="20" height="8" rx="1"/>
+              <rect y="40" width="20" height="8" rx="1"/>
+              <rect y="50" width="20" height="8" rx="1"/>
+              <rect y="60" width="20" height="8" rx="1"/>
+              <rect y="70" width="20" height="8" rx="1"/>
+            </g>
+          </defs>
+          <text x="104" y="24" class="tube-label">Cuboide de vídeo</text>
+          <text x="300" y="24" class="tube-label">Tubelet</text>
+          <text x="464" y="24" class="tube-label">Vectorización</text>
+          <text x="632" y="24" class="tube-label">Vectores</text>
+          <use href="#tube-arrow" x="204" y="132"/>
+          <use href="#tube-arrow" x="366" y="132"/>
+          <use href="#tube-arrow" x="536" y="132"/>
+          <g transform="translate(16 92)">
+            <g class="tube-frame" transform="translate(70 -42)">
+              <rect width="112" height="112" fill="var(--tube-surface)" stroke="currentColor"/>
+              <path d="M0 0H112V112" fill="none" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <g class="tube-frame" transform="translate(60 -36)">
+              <rect width="112" height="112" fill="var(--tube-surface)" stroke="currentColor"/>
+              <path d="M0 0H112V112" fill="none" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <g class="tube-frame" transform="translate(50 -30)">
+              <rect width="112" height="112" fill="var(--tube-surface)" stroke="currentColor"/>
+              <path d="M0 0H112V112" fill="none" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <g class="tube-frame" transform="translate(40 -24)">
+              <rect width="112" height="112" fill="var(--tube-surface)" stroke="currentColor"/>
+              <path d="M0 0H112V112" fill="none" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <g class="tube-frame" transform="translate(30 -18)">
+              <rect width="112" height="112" fill="var(--tube-surface)" stroke="currentColor"/>
+              <path d="M0 0H112V112" fill="none" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <g class="tube-frame" transform="translate(20 -12)">
+              <rect width="112" height="112" fill="var(--tube-surface)" stroke="currentColor"/>
+              <path d="M0 0H112V112" fill="none" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <g class="tube-frame tube-on" transform="translate(10 -6)">
+              <rect width="112" height="112" fill="var(--tube-surface)" stroke="currentColor"/>
+              <path d="M0 0H112V112" fill="none" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <g class="tube-frame tube-on" transform="translate(0 0)">
+              <rect width="112" height="112" fill="var(--tube-surface)" stroke="currentColor"/>
+              <path d="M0 0H112V112" fill="none" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <g fill="currentColor" opacity=".78">
+              <path d="M24 72Q7 60 14 42Q17 36 20 43Q15 57 29 60Q36 41 58 51L57 34L67 41L80 34L79 54Q76 64 66 64L62 86H54L53 72H36L33 86H24Z"/>
+              <path d="M74 78H104L99 86H79Z"/>
+            </g>
+            <path d="M0 0H112V112H0Z" fill="url(#tube-grid)"/>
+            <g class="tube-block" stroke="var(--edge)" stroke-width="1.5" fill="var(--tint)">
+              <path d="M64 56L74 50H82L72 56Z M72 56L82 50V58L72 64Z"/>
+              <rect x="64" y="56" width="8" height="8" fill="var(--edge)"/>
+            </g>
+          </g>
+          <g stroke="var(--edge)" stroke-width="1.5">
+            <path d="M252 112L284 88H348V152L316 176H252Z" fill="var(--tint)"/>
+            <path d="M316 112L348 88M316 112V176M268 100H332V164" fill="none"/>
+            <rect x="252" y="112" width="64" height="64" fill="var(--tint)"/>
+            <rect x="252" y="112" width="64" height="64" fill="url(#tube-pixels)"/>
+          </g>
+          <text class="tube-pair" x="300" y="68">1 y 2</text>
+          <rect x="404" y="96" width="120" height="72" rx="8" fill="var(--tint)" stroke="var(--edge)"/>
+          <text x="464" y="126" font-weight="600">Proyección</text>
+          <text x="464" y="148">lineal</text>
+          <use class="tube-vector tube-on" href="#tube-column" x="580" y="92"/>
+          <use class="tube-vector" href="#tube-column" x="608" y="92"/>
+          <use class="tube-vector" href="#tube-column" x="636" y="92"/>
+          <use class="tube-vector" href="#tube-column" x="664" y="92"/>
+          <text x="590" y="196" class="tube-output">V₁</text>
+          <text x="104" y="236">8 fotogramas de</text>
+          <text x="104" y="258">224 × 224 píxeles</text>
+          <text x="300" y="236">16 × 16 × 2</text>
+          <text x="300" y="258">1.536 valores RGB</text>
+          <text x="464" y="236">Un vector</text>
+          <text x="464" y="258">por bloque</text>
+          <text x="632" y="236">4 vectores</text>
+          <text x="632" y="258">por región</text>
+        </svg>
+      </div>
+      <div class="tube-note">La proyección lineal combina los 1.536 valores RGB de cada bloque para obtener un vector. Al procesar las 196 regiones de la imagen en las cuatro parejas de fotogramas obtenemos <strong>196 × 4 = 784 vectores</strong>.</div>
+    </div>
+  </dialog>
+<script>
+(() => {
+  const root = document.currentScript.closest('.tube-deck');
+  const panel = root.querySelector('.tube-panel');
+  const expand = root.querySelector('.tube-expand');
+  const pairs = root.querySelectorAll('.tube-controls button');
+  const frames = root.querySelectorAll('.tube-frame');
+  const vectors = root.querySelectorAll('.tube-vector');
+  pairs.forEach((button, i) => button.addEventListener('click', () => {
+    pairs.forEach((option, j) => option.setAttribute('aria-pressed', i === j));
+    frames.forEach((frame, j) => frame.classList.toggle('tube-on', Math.floor((7 - j) / 2) === i));
+    vectors.forEach((vector, j) => vector.classList.toggle('tube-on', i === j));
+    root.querySelector('.tube-block').setAttribute('transform', 'translate(' + 20*i + ' ' + -12*i + ')');
+    root.querySelector('.tube-pair').textContent = (2*i+1) + ' y ' + (2*i+2);
+    const output = root.querySelector('.tube-output');
+    output.setAttribute('x', 590 + 28*i);
+    output.textContent = 'V' + '₁₂₃₄'[i];
+  }));
+
+  const scrollRoot = document.documentElement;
+  let previousPage = null;
+  let removalObserver;
+
+  function restorePage() {
+    const { overflow, x, y, focus } = previousPage;
+    previousPage = null;
+    removalObserver.disconnect();
+    scrollRoot.style.overflow = overflow;
+    window.scrollTo({ left: x, top: y, behavior: 'instant' });
+    if (focus?.isConnected) focus.focus({ preventScroll: true });
+  }
+
+  function closeExpanded() {
+    panel.close();
+    panel.show();
+    panel.scrollTop = 0;
+    expand.setAttribute('aria-pressed', 'false');
+    expand.setAttribute('aria-label', 'Ampliar diagrama');
+    restorePage();
+  }
+
+  function openExpanded() {
+    if (document.querySelector('.tube-panel:modal')) return;
+    previousPage = {
+      overflow: scrollRoot.style.overflow,
+      x: window.scrollX,
+      y: window.scrollY,
+      focus: document.activeElement
+    };
+
+    scrollRoot.style.overflow = 'hidden';
+    panel.close();
+    panel.showModal();
+    expand.setAttribute('aria-pressed', 'true');
+    expand.setAttribute('aria-label', 'Cerrar vista ampliada');
+    expand.focus({ preventScroll: true });
+
+    removalObserver = new MutationObserver(() => {
+      if (!panel.isConnected) restorePage();
+    });
+    removalObserver.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  expand.addEventListener('click', () => {
+    if (previousPage) closeExpanded();
+    else openExpanded();
+  });
+
+  panel.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeExpanded();
+  });
+})();
+</script>
+</section>
+<!--8<-- [end:diagram]-->
+</body>
+</html>

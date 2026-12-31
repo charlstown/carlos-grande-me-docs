@@ -246,9 +246,31 @@ En este **espacio vectorial compartido**, los vectores de la foto y los de la pr
 
 #### 2.3.3 Multimodalidad nativa
 
+En la primera versión de [LLaVA](https://arxiv.org/pdf/2304.08485#page=4), sus autores partieron de dos modelos que ya se habían entrenado por separado. Utilizaron el *encoder* visual de CLIP para procesar las imágenes y Vicuna como modelo de lenguaje. Después, conectaron ambos mediante la capa de proyección que acabamos de ver.
+
+Hablamos de **multimodalidad nativa** cuando el modelo aprende a relacionar distintas modalidades desde el inicio de su preentrenamiento. En 2023, Google presentó [Gemini](https://blog.google/innovation-and-ai/technology/ai/google-gemini-ai/) como un ejemplo de este enfoque.
+
+Si volvemos a la foto del gato, ambos modelos podrían responder «pescado» a la misma pregunta. En LLaVA, Vicuna ya había aprendido a generar texto cuando empezó a recibir vectores de imágenes. En un modelo nativamente multimodal, la información visual puede intervenir desde que el modelo empieza a aprender a generar texto.
+
 #### 2.3.4 Modalidades de entrada y salida (Any-to-Any)
 
+En el ejemplo de la foto del gato tenemos dos modalidades de entrada, imagen y texto, y una sola de salida, texto. Aunque la primera versión de LLaVA podía describir la fotografía, no podía generar otra imagen a partir de esa descripción.
+
+En un sistema **Any-to-Any** podemos combinar las modalidades que admite tanto a la entrada como a la salida. Podríamos, por ejemplo, pasarle la foto del gato junto con la instrucción «Haz que el gato levante la cabeza y maúlle» y obtener un vídeo del movimiento y un audio del maullido.
+
+En 2023, los autores de [NExT-GPT](https://arxiv.org/abs/2309.05519) presentaron un sistema de este tipo. Conectaron un modelo de lenguaje con distintos *decoders* especializados en generar imágenes, vídeo y audio.
+
 #### 2.3.5 Razonamiento temporal
+
+Imaginemos que grabamos al gato mientras se acerca al plato de pescado. Si reproducimos el vídeo al revés, vemos al gato alejarse del plato. Los fotogramas son exactamente los mismos. Lo único que ha cambiado es el orden en el que aparecen.
+
+Podemos imaginar un fragmento del vídeo como un **cuboide** formado al apilar ocho fotogramas consecutivos. El ancho y el alto corresponden a las dimensiones de la imagen y la profundidad representa el tiempo.
+
+Si tomamos la misma región de 16 × 16 píxeles en dos fotogramas consecutivos, obtenemos un bloque de 16 × 16 × 2, un *tubelet*. Una de las técnicas que proponen los autores de [ViViT](https://arxiv.org/pdf/2103.15691#page=3) consiste en convertir cada uno de estos bloques en un vector.
+
+--8<-- "assets/html/video-tubelets.html:diagram"
+
+Al relacionar la información de estos bloques y su posición en el tiempo, el modelo puede seguir cómo cambia la distancia entre el gato y el plato. Este es un ejemplo de **razonamiento temporal** (*temporal reasoning*).
 
 **Recursos**
 
@@ -338,6 +360,8 @@ Así llegamos a unos **69.000 millones de parámetros**, redondeados a **70B** e
 
 ## 13. Referencias
 
+Arnab, A., Dehghani, M., Heigold, G., Sun, C., Lučić, M., & Schmid, C. (2021). *ViViT: A video vision transformer* [Prepublicación]. arXiv. [https://doi.org/10.48550/arXiv.2103.15691](https://doi.org/10.48550/arXiv.2103.15691)
+
 Bahdanau, D., Cho, K., & Bengio, Y. (2014). *Neural machine translation by jointly learning to align and translate* [Prepublicación]. arXiv. [https://doi.org/10.48550/arXiv.1409.0473](https://doi.org/10.48550/arXiv.1409.0473)
 
 Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. En J. Burstein, C. Doran, & T. Solorio (Eds.), *Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)* (pp. 4171–4186). Association for Computational Linguistics. [https://doi.org/10.18653/v1/N19-1423](https://doi.org/10.18653/v1/N19-1423)
@@ -364,6 +388,8 @@ The ML Tech Lead! (2026, 20 de septiembre). *Encoder-only vs decoder-only vs enc
 
 NousResearch. (2023). *Llama-2-70b-hf: config.json* [Archivo de configuración]. Hugging Face. [https://huggingface.co/NousResearch/Llama-2-70b-hf/blob/main/config.json](https://huggingface.co/NousResearch/Llama-2-70b-hf/blob/main/config.json)
 
+Pichai, S., & Hassabis, D. (2023, 6 de diciembre). *Introducing Gemini: Our largest and most capable AI model*. Google. [https://blog.google/innovation-and-ai/technology/ai/google-gemini-ai/](https://blog.google/innovation-and-ai/technology/ai/google-gemini-ai/)
+
 Qwen. (2025a). *Qwen3-30B-A3B* [Ficha de modelo]. Hugging Face. [https://huggingface.co/Qwen/Qwen3-30B-A3B](https://huggingface.co/Qwen/Qwen3-30B-A3B)
 
 Qwen. (2025b). *Qwen3-32B* [Ficha de modelo]. Hugging Face. [https://huggingface.co/Qwen/Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B)
@@ -383,3 +409,5 @@ Starmer, J. [StatQuest with Josh Starmer]. (2023, 23 de julio). *Transformer neu
 Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention is all you need. En I. Guyon, U. von Luxburg, S. Bengio, H. Wallach, R. Fergus, S. Vishwanathan, & R. Garnett (Eds.), *Advances in neural information processing systems* (Vol. 30, pp. 5998–6008). Curran Associates, Inc. [https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html](https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html)
 
 Visual AI. (2026, 17 de mayo). *Why transformers need positional encoding | Sin & cos explained visually* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=42y3XeOnH78](https://www.youtube.com/watch?v=42y3XeOnH78)
+
+Wu, S., Fei, H., Qu, L., Ji, W., & Chua, T.-S. (2023). *NExT-GPT: Any-to-any multimodal LLM* [Prepublicación]. arXiv. [https://doi.org/10.48550/arXiv.2309.05519](https://doi.org/10.48550/arXiv.2309.05519)
