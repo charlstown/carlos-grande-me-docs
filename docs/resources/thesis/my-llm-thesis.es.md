@@ -55,6 +55,10 @@ Veamos el proceso a alto nivel con un ejemplo: **«Mi mascota es un»**. El obje
 
 El token elegido se añade a la secuencia y el proceso se repite para generar el siguiente, tantas veces como sea necesario hasta que se detenga la generación. Un token no siempre equivale a una palabra completa.
 
+**Recursos**
+
+- [Transformer Neural Networks, ChatGPT's Foundation, Clearly Explained — StatQuest](https://www.youtube.com/watch?v=zxQyTK8quyY)
+
 ### 1.3 Fases de entrenamiento e inferencia
 
 Antes de poder responder a nuestras preguntas, un modelo pasa por distintas etapas de entrenamiento. Una vez entrenado, lo utilizamos mediante la **inferencia**. A alto nivel, podemos distinguir estas fases:
@@ -152,6 +156,11 @@ La **atención causal** se aplica a la traducción que el decoder está escribie
 
 Un ejemplo de esta arquitectura es **T5** (*Text-to-Text Transfer Transformer*), que Google presentó en [*Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer*](https://jmlr.org/papers/v21/20-074.html). La idea era plantear distintas tareas de la misma forma. Al traducir, la entrada es una frase y la salida es su traducción. Al resumir, la entrada es un texto y la salida es su resumen. Incluso al clasificar una reseña, la salida puede ser una palabra como «positiva» o «negativa».
 
+**Recursos**
+
+- [Encoder-Only vs Decoder-Only vs Encoder-Decoder Transformers](https://www.youtube.com/watch?v=YlZtPdrtJL4)
+- [Stanford CS25 — Hyung Won Chung of OpenAI](https://www.youtube.com/watch?v=orDKvo8h71o&t=918s) (desde el minuto 15:18)
+
 ### 2.2 Según sus parámetros
 
 Los **parámetros** son los valores numéricos que se ajustan durante el entrenamiento, como los pesos de una red neuronal. Dos modelos con un número parecido de parámetros pueden utilizar cantidades muy distintas para procesar cada token.
@@ -176,6 +185,10 @@ En «Me senté en el banco», el vector de «banco» ya puede incorporar informa
 
 Un ejemplo es [*Mistral 7B*](https://arxiv.org/abs/2310.06825), presentado en 2023. Es un modelo **decoder-only** y, a la vez, **denso**. Tiene 32 capas y cada token pasa por las 32 FFN. Si aumentamos el tamaño de esas redes, también aumenta el número de operaciones que tenemos que hacer para procesar cada token.
 
+**Recursos**
+
+- [How Might LLMs Store Facts? — 3Blue1Brown](https://www.youtube.com/watch?v=9-Jl0dxWQs8)
+
 #### 2.2.2 Mixture of Experts (MoE)
 
 En una capa de **mezcla de expertos** (*Mixture of Experts* o MoE) tenemos varias FFN, cada una con sus propios parámetros. A cada una de estas redes la llamamos *experto*. Otra red más pequeña, el *router*, recibe el vector de cada token y calcula una puntuación para cada experto.
@@ -192,10 +205,55 @@ En «El gato come», por ejemplo, el *router* de la primera capa podría elegir 
 
 [*Mixtral 8×7B*](https://mistral.ai/news/mixtral-of-experts/) tiene 32 capas, como Mistral 7B, pero con ocho expertos por capa. En total son **256 redes de expertos** y cada token pasa por 64 de ellas, dos por capa. Así, de los 46.700 millones de parámetros del modelo, se utilizan unos 12.900 millones por token.
 
+**Recursos**
+
+- [Mixture of Experts (MoE), Visually Explained](https://www.youtube.com/watch?v=0QQlYR1r6pQ)
+
 ### 2.3 Según las modalidades de procesamiento
 
-- Modelos de texto.
-- Modelos multimodales: texto, imagen, audio o vídeo.
+El texto, las imágenes, el audio y el vídeo son distintas **modalidades** de información. Un **modelo multimodal** puede combinar dos o más de ellas en un mismo *prompt*.
+
+Imaginemos que tenemos una foto de un gato comiendo pescado. Para que un **modelo de solo texto** pueda responder a «¿Qué come el gato?», tendremos que describirle la escena. A un modelo multimodal con capacidad de visión podemos pasarle la foto junto con la pregunta.
+
+--8<-- "assets/html/text-multimodal.html:diagram"
+
+#### 2.3.1 Codificación de las modalidades
+
+Al igual que una frase, una imagen puede representarse como una **secuencia de vectores**. Lo que cambia según la modalidad es cómo dividimos la entrada y qué información recoge cada vector.
+
+| Modalidad | Ejemplos de unidades de procesamiento |
+|---|---|
+| Texto | Tokens |
+| Imagen | Parches de píxeles (*patches*) |
+| Audio | Segmentos de la señal de audio |
+| Vídeo | Fotogramas o bloques espaciotemporales (*tubelets*) |
+
+Si dividimos la foto del gato en una cuadrícula de 14 × 14, obtenemos 196 parches. El *encoder* visual puede convertir cada parche en un vector e incorporar información sobre su posición en la imagen. Mediante la atención, puede relacionar, por ejemplo, los parches donde aparece la boca del gato con los que contienen el pescado.
+
+De forma similar, un *encoder* de audio puede generar una secuencia de vectores que sigue el orden temporal de la grabación.
+
+#### 2.3.2 Espacio vectorial compartido
+
+Si la foto del gato mide 224 × 224 píxeles, cada uno de los 196 parches contiene 16 × 16 píxeles. Con tres valores por píxel (rojo, verde y azul), tenemos 768 valores por parche.
+
+Supongamos que el *encoder* visual representa cada parche mediante un vector de 1.024 dimensiones y que los *embeddings* de texto tienen 4.096. Añadir ceros a los vectores visuales igualaría su longitud, pero el modelo de lenguaje seguiría sin saber cómo interpretarlos.
+
+Una **capa de proyección** aprende a transformar cada vector visual en otro de la misma dimensión que los *embeddings* de texto. En la [primera fase del entrenamiento de LLaVA](https://arxiv.org/pdf/2304.08485#page=5), por ejemplo, el modelo aprende a generar descripciones de imágenes. El error al predecir cada token de la descripción se utiliza para ajustar únicamente los parámetros de la capa de proyección.
+
+--8<-- "assets/html/shared-vector-space.html:diagram"
+
+En este **espacio vectorial compartido**, los vectores de la foto y los de la pregunta forman una sola secuencia. Al generar la respuesta a «¿Qué come el gato?», el *decoder* puede prestar atención a los parches donde aparece el pescado.
+
+#### 2.3.3 Multimodalidad nativa
+
+#### 2.3.4 Modalidades de entrada y salida (Any-to-Any)
+
+#### 2.3.5 Razonamiento temporal
+
+**Recursos**
+
+- [What is Multimodal AI? How LLMs Process Text, Images, and More — IBM Technology](https://www.youtube.com/watch?v=J51oZYcNvP8)
+- [How Vision-Language Models Process Images: Encoders, Projection, and Cross-Attention Explained](https://www.youtube.com/watch?v=FYZDW2CVBU4)
 
 ---
 
@@ -208,6 +266,10 @@ En «El gato come», por ejemplo, el *router* de la primera capa podría elegir 
     1. **¿Qué posición representamos?** «Gato» ocupa el segundo lugar de la secuencia (*posición absoluta*) y está justo antes de «come» (*posición relativa*).
     2. **¿De dónde salen los números?** Podemos guardar un vector para la segunda posición en una tabla. Sus valores pueden calcularse con una fórmula fija de senos y cosenos o ajustarse durante el entrenamiento. En ambos casos puede estar listo antes de recibir la frase.
     3. **¿Cómo incorporamos la posición?** Podemos sumar un vector al *embedding* de «gato», ajustar la puntuación de atención entre «gato» y «come» o rotar las consultas y las claves antes de compararlas, como hace RoPE.
+
+**Recursos**
+
+- [Why Transformers Need Positional Encoding — Visual AI](https://www.youtube.com/watch?v=42y3XeOnH78)
 
 ---
 
@@ -276,4 +338,48 @@ Así llegamos a unos **69.000 millones de parámetros**, redondeados a **70B** e
 
 ## 13. Referencias
 
+Bahdanau, D., Cho, K., & Bengio, Y. (2014). *Neural machine translation by jointly learning to align and translate* [Prepublicación]. arXiv. [https://doi.org/10.48550/arXiv.1409.0473](https://doi.org/10.48550/arXiv.1409.0473)
+
+Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. En J. Burstein, C. Doran, & T. Solorio (Eds.), *Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)* (pp. 4171–4186). Association for Computational Linguistics. [https://doi.org/10.18653/v1/N19-1423](https://doi.org/10.18653/v1/N19-1423)
+
+FBenjr123. (2022, 15 de febrero). *Cat eating fish 01* [Fotografía]. Wikimedia Commons. [https://commons.wikimedia.org/wiki/File:Cat_eating_fish_01.jpg](https://commons.wikimedia.org/wiki/File:Cat_eating_fish_01.jpg)
+
+Howard, J., & Ruder, S. (2018). Universal language model fine-tuning for text classification. En I. Gurevych & Y. Miyao (Eds.), *Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)* (pp. 328–339). Association for Computational Linguistics. [https://doi.org/10.18653/v1/P18-1031](https://doi.org/10.18653/v1/P18-1031)
+
+Huang, J.-B. [Jia-Bin Huang]. (2026, 8 de febrero). *Mixture of experts (MoE), visually explained* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=0QQlYR1r6pQ](https://www.youtube.com/watch?v=0QQlYR1r6pQ)
+
+IBM Technology. (2026, 6 de abril). *What is multimodal AI? How LLMs process text, images, and more* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=J51oZYcNvP8](https://www.youtube.com/watch?v=J51oZYcNvP8)
+
+Jiang, A. Q., Sablayrolles, A., Mensch, A., Bamford, C., Chaplot, D. S., de las Casas, D., Bressand, F., Lengyel, G., Lample, G., Saulnier, L., Renard Lavaud, L., Lachaux, M.-A., Stock, P., Le Scao, T., Lavril, T., Wang, T., Lacroix, T., & El Sayed, W. (2023). *Mistral 7B* [Prepublicación]. arXiv. [https://doi.org/10.48550/arXiv.2310.06825](https://doi.org/10.48550/arXiv.2310.06825)
+
+Jiang, A. Q., Sablayrolles, A., Roux, A., Mensch, A., Savary, B., Bamford, C., Chaplot, D. S., de las Casas, D., Bou Hanna, E., Bressand, F., Lengyel, G., Bour, G., Lample, G., Renard Lavaud, L., Saulnier, L., Lachaux, M.-A., Stock, P., Subramanian, S., Yang, S., … El Sayed, W. (2024). *Mixtral of experts* [Prepublicación]. arXiv. [https://doi.org/10.48550/arXiv.2401.04088](https://doi.org/10.48550/arXiv.2401.04088)
+
+Liu, H., Li, C., Wu, Q., & Lee, Y. J. (2023). *Visual instruction tuning* [Prepublicación]. arXiv. [https://doi.org/10.48550/arXiv.2304.08485](https://doi.org/10.48550/arXiv.2304.08485)
+
+MartinHanderPhD. (2026, 25 de octubre). *How vision-language models process images: Encoders, projection, and cross-attention explained* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=FYZDW2CVBU4](https://www.youtube.com/watch?v=FYZDW2CVBU4)
+
+Mistral AI. (2023, 11 de diciembre). *Mixtral of experts*. [https://mistral.ai/news/mixtral-of-experts/](https://mistral.ai/news/mixtral-of-experts/)
+
+The ML Tech Lead! (2026, 20 de septiembre). *Encoder-only vs decoder-only vs encoder-decoder transformers* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=YlZtPdrtJL4](https://www.youtube.com/watch?v=YlZtPdrtJL4)
+
+NousResearch. (2023). *Llama-2-70b-hf: config.json* [Archivo de configuración]. Hugging Face. [https://huggingface.co/NousResearch/Llama-2-70b-hf/blob/main/config.json](https://huggingface.co/NousResearch/Llama-2-70b-hf/blob/main/config.json)
+
+Qwen. (2025a). *Qwen3-30B-A3B* [Ficha de modelo]. Hugging Face. [https://huggingface.co/Qwen/Qwen3-30B-A3B](https://huggingface.co/Qwen/Qwen3-30B-A3B)
+
+Qwen. (2025b). *Qwen3-32B* [Ficha de modelo]. Hugging Face. [https://huggingface.co/Qwen/Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B)
+
+Qwen Team. (2025, 29 de abril). *Qwen3: Think deeper, act faster*. Qwen. [https://qwenlm.github.io/blog/qwen3/](https://qwenlm.github.io/blog/qwen3/)
+
+Radford, A., Narasimhan, K., Salimans, T., & Sutskever, I. (2018). *Improving language understanding by generative pre-training*. OpenAI. [https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)
+
+Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., & Liu, P. J. (2020). Exploring the limits of transfer learning with a unified text-to-text transformer. *Journal of Machine Learning Research, 21*(140), 1–67. [https://jmlr.org/papers/v21/20-074.html](https://jmlr.org/papers/v21/20-074.html)
+
+Sanderson, G. [3Blue1Brown]. (2024, 31 de agosto). *How might LLMs store facts | Deep learning chapter 7* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=9-Jl0dxWQs8](https://www.youtube.com/watch?v=9-Jl0dxWQs8)
+
+Stanford Online. (2024, 11 de junio). *Stanford CS25: V4 | Hyung Won Chung of OpenAI* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=orDKvo8h71o](https://www.youtube.com/watch?v=orDKvo8h71o)
+
+Starmer, J. [StatQuest with Josh Starmer]. (2023, 23 de julio). *Transformer neural networks, ChatGPT's foundation, clearly explained!!!* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=zxQyTK8quyY](https://www.youtube.com/watch?v=zxQyTK8quyY)
+
 Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention is all you need. En I. Guyon, U. von Luxburg, S. Bengio, H. Wallach, R. Fergus, S. Vishwanathan, & R. Garnett (Eds.), *Advances in neural information processing systems* (Vol. 30, pp. 5998–6008). Curran Associates, Inc. [https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html](https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html)
+
+Visual AI. (2026, 17 de mayo). *Why transformers need positional encoding | Sin & cos explained visually* [Vídeo]. YouTube. [https://www.youtube.com/watch?v=42y3XeOnH78](https://www.youtube.com/watch?v=42y3XeOnH78)

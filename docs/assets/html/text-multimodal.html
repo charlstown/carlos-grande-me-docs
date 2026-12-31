@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texto y multimodalidad</title>
+  <style>body { margin: 0; padding: 24px; background: #f5f6f6; } @media (prefers-color-scheme: dark) { body { background: #151719; } }</style>
+</head>
+<body>
+<!--8<-- [start:diagram]-->
+<section class="mm-deck" lang="es" aria-label="Comparación de entradas de texto y multimodales">
+  <style>
+    .mm-deck { --mm-accent: var(--md-accent-fg-color, #00bda4); --mm-surface: var(--md-default-bg-color, #fff); --mm-ink: #5f6368; --mm-line: var(--md-default-fg-color--lightest, #dce2e1); font-family: var(--md-text-font-family, system-ui, sans-serif); color: var(--mm-ink); }
+    @media (prefers-color-scheme: dark) { .mm-deck { --mm-surface: var(--md-default-bg-color, #202326); --mm-ink: var(--md-default-fg-color, #f1f3f3); --mm-accent: var(--md-accent-fg-color, #00bda4); --mm-line: var(--md-default-fg-color--lightest, #42494a); } }
+    [data-md-color-scheme="default"] .mm-deck { --mm-ink: #5f6368; --mm-accent: var(--md-accent-fg-color, #00bda4); }
+    [data-md-color-scheme="slate"] .mm-deck { --mm-ink: var(--md-default-fg-color, #f1f3f3); --mm-accent: var(--md-accent-fg-color, #00bda4); }
+    .mm-deck *, .mm-deck *::before, .mm-deck *::after { box-sizing: border-box; }
+    .mm-deck .mm-panel {
+      position: relative; inset: auto; width: 100%; max-width: 1100px;
+      padding: 0; margin: 1.5rem auto; border: 1px solid var(--mm-line);
+      border-radius: 16px; background: var(--mm-surface); color: var(--mm-ink);
+      font: inherit;
+    }
+    .mm-deck .mm-panel:modal {
+      position: fixed; inset: 0; margin: 0; height: 100%; max-height: none;
+      max-width: none; overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 0;
+    }
+    .mm-deck .mm-panel::backdrop { background: var(--mm-surface); }
+    .mm-deck .mm-expand {
+      position: absolute; right: 10px; top: 10px; z-index: 1;
+      display: grid; place-items: center; width: 48px; height: 48px;
+      border: none; border-radius: 8px; background: var(--mm-surface);
+      color: inherit; cursor: pointer; padding: 0;
+    }
+    .mm-deck .mm-panel:modal .mm-expand { position: fixed; }
+    .mm-deck .mm-expand:hover { color: var(--mm-accent); }
+    .mm-deck .mm-expand:focus-visible { outline: 2px solid var(--mm-accent); }
+    .mm-deck .mm-expand svg { width: 25px; height: 25px; margin: 0; }
+    .mm-deck .mm-close-icon, .mm-deck [aria-pressed="true"] .mm-open-icon { display: none; }
+    .mm-deck [aria-pressed="true"] .mm-close-icon { display: block; }
+
+    .mm-deck .mm-panel { container-type: inline-size; }
+    .mm-deck .mm-inner {
+      max-width: 980px; margin: auto; padding: 22px 3cqw;
+      font-size: clamp(14px, 2.1cqw, 18px); line-height: 1.3; text-align: center;
+      --tint: color-mix(in srgb, var(--mm-accent) 12%, var(--mm-surface));
+      --edge: color-mix(in srgb, var(--mm-accent) 65%, var(--mm-ink));
+    }
+    .mm-deck .mm-panel:modal .mm-inner { display: grid; align-content: center; min-height: 100%; }
+    .mm-deck .mm-columns, .mm-deck .mm-pair {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6em;
+    }
+    .mm-deck .mm-columns { gap: 4cqw; }
+    .mm-deck .mm-heading { display: block; font-size: 1.12em; margin-bottom: 1.6em; }
+    .mm-deck .mm-prompt { position: relative; }
+    .mm-deck .mm-prompt::before {
+      content: ""; position: absolute; inset: -.84em -.42em -.42em;
+      border: 1px dashed currentColor; border-radius: 12px; opacity: .65;
+    }
+    .mm-deck .mm-legend {
+      position: absolute; left: 50%; transform: translateX(-50%); top: -1.65em;
+      background: var(--mm-surface); padding: 0 .6em; font-size: .85em; font-weight: 600;
+    }
+    .mm-deck .mm-prompt::after { content: "+"; position: absolute; inset: 0; place-content: center; }
+    .mm-deck .mm-cell, .mm-deck .mm-node, .mm-deck .mm-sequence {
+      display: grid; justify-items: center; align-content: center; padding: 0 .4em;
+      border: 1px solid var(--mm-line); border-radius: 9px;
+    }
+    .mm-deck .mm-cell { height: 5em; background: color-mix(in srgb, currentColor 4%, transparent); }
+    .mm-deck .mm-cell svg { max-height: 2.85em; margin: 0; }
+    .mm-deck .mm-node, .mm-deck .mm-answer, .mm-deck .mm-sequence {
+      position: relative; margin-top: 1.6em;
+    }
+    .mm-deck .mm-node { height: 3.2em; font-weight: 500; }
+    .mm-deck .mm-path .mm-node:first-child { margin-top: 2em; }
+    .mm-deck .mm-node::before, .mm-deck .mm-answer::before,
+    .mm-deck .mm-sequence::before, .mm-deck .mm-joined::after {
+      content: ""; position: absolute; bottom: calc(100% + .15em); left: 50%;
+      width: 10px; height: 1.25em; transform: translateX(-50%); background: var(--mm-ink);
+      clip-path: polygon(42% 0,58% 0,58% 70%,100% 70%,50% 100%,0 70%,42% 70%);
+    }
+    .mm-deck .mm-joined::before { left: calc(25% - .4em); }
+    .mm-deck .mm-joined::after { left: calc(75% + .4em); }
+    .mm-deck .mm-sequence { height: 5.2em; gap: .4em; }
+    .mm-deck .mm-vectors { display: flex; align-items: center; gap: .35em; }
+    .mm-deck .mm-vectors span {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+      border: 1px solid var(--mm-line); border-radius: 5px; padding: .2em .48em;
+    }
+    .mm-deck .mm-visual, .mm-deck .mm-vectors .mm-visual, .mm-deck .mm-node.mm-decoder {
+      background: var(--tint); border-color: var(--edge);
+    }
+    .mm-deck .mm-node.mm-decoder { height: 4em; box-shadow: inset 0 -3px var(--mm-line); }
+    .mm-deck .mm-answer { display: block; }
+    .mm-deck .mm-note { font-size: .92em; text-align: left; margin-top: 1.4em; border-top: 1px solid var(--mm-line); padding-top: 1em; }
+    @container (max-width: 600px) {
+      .mm-deck .mm-columns { grid-template-columns: 1fr; gap: 2em; }
+      .mm-deck .mm-inner { max-width: 430px; padding-inline: 14px; }
+      .mm-deck .mm-flow + .mm-flow { border-top: 1px solid var(--mm-line); padding-top: 1.4em; }
+    }
+  </style>
+  <dialog class="mm-panel" aria-label="Cómo responde cada modelo" open>
+    <button class="mm-expand" type="button" aria-label="Ampliar diagrama" aria-pressed="false">
+      <svg class="mm-open-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="mm-close-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="mm-inner">
+      <div class="mm-columns">
+        <div class="mm-flow">
+          <strong class="mm-heading">Modelo de texto</strong>
+          <div class="mm-prompt mm-pair">
+            <span class="mm-legend">Prompt</span>
+            <div class="mm-cell">El gato come pescado.</div>
+            <div class="mm-cell">¿Qué come el gato?</div>
+          </div>
+          <div class="mm-path">
+            <div class="mm-node">Tokenización</div>
+            <div class="mm-node">Embeddings de texto</div>
+          </div>
+          <div class="mm-sequence">
+            <div class="mm-vectors" aria-hidden="true">
+              <span>T₁</span><span>T₂</span>…<span>Tₙ₋₁</span><span>Tₙ</span>
+            </div>
+            Secuencia de vectores de texto
+          </div>
+          <div class="mm-node mm-decoder"><strong>Transformer decoder</strong>Atención causal · FFN o MoE</div>
+          <strong class="mm-answer">«Pescado»</strong>
+        </div>
+        <div class="mm-flow">
+          <strong class="mm-heading">Modelo multimodal</strong>
+          <div class="mm-prompt mm-pair">
+            <span class="mm-legend">Prompt</span>
+            <div class="mm-cell mm-visual">
+              <svg role="img" aria-label="Imagen de un gato comiendo pescado" width="72" height="42" viewBox="0 0 72 42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 30Q12 27 16 15L15 4L25 10Q32 8 39 10L49 4L48 15Q52 26 42 30M23 20q3-4 6 0m6 0q3-4 6 0M30 24h4l-2 2zM18 24l-10-2m10 5-9 2m37-5 10-2m-10 5 9 2"/>
+                <path d="M17 33q12-12 27 0l9-5v10l-9-5q-15 12-27 0zM24 33h1"/>
+              </svg>Imagen</div>
+            <div class="mm-cell">¿Qué come el gato?</div>
+          </div>
+          <div class="mm-pair">
+            <div class="mm-path">
+              <div class="mm-node mm-visual">Encoder visual</div>
+              <div class="mm-node mm-visual">Proyección</div>
+            </div>
+            <div class="mm-path">
+              <div class="mm-node">Tokenización</div>
+              <div class="mm-node">Embeddings de texto</div>
+            </div>
+          </div>
+          <div class="mm-sequence mm-joined">
+            <div class="mm-vectors" aria-hidden="true">
+              <span class="mm-visual">V₁</span><span class="mm-visual">V₂</span>…<span>T₁</span><span>T₂</span>…
+            </div>
+            Espacio vectorial compartido
+          </div>
+          <div class="mm-node mm-decoder"><strong>Transformer decoder</strong>Atención causal · FFN o MoE</div>
+          <strong class="mm-answer">«Pescado»</strong>
+        </div>
+      </div>
+      <div class="mm-note">En este ejemplo, la proyección adapta los vectores de la imagen (V) al espacio de los embeddings de texto (T). El decoder recibe una sola secuencia y puede relacionar lo que aparece en la imagen con la pregunta.</div>
+    </div>
+  </dialog>
+<script>
+(() => {
+  const root = document.currentScript.closest('.mm-deck');
+  const panel = root.querySelector('.mm-panel');
+  const expand = root.querySelector('.mm-expand');
+  const scrollRoot = document.documentElement;
+  let previousPage = null;
+  let removalObserver;
+
+  function restorePage() {
+    const { overflow, x, y, focus } = previousPage;
+    previousPage = null;
+    removalObserver.disconnect();
+    scrollRoot.style.overflow = overflow;
+    window.scrollTo({ left: x, top: y, behavior: 'instant' });
+    if (focus?.isConnected) focus.focus({ preventScroll: true });
+  }
+
+  function closeExpanded() {
+    panel.close();
+    panel.show();
+    panel.scrollTop = 0;
+    expand.setAttribute('aria-pressed', 'false');
+    expand.setAttribute('aria-label', 'Ampliar diagrama');
+    restorePage();
+  }
+
+  function openExpanded() {
+    if (document.querySelector('.mm-panel:modal')) return;
+    previousPage = {
+      overflow: scrollRoot.style.overflow,
+      x: window.scrollX,
+      y: window.scrollY,
+      focus: document.activeElement
+    };
+
+    scrollRoot.style.overflow = 'hidden';
+    panel.close();
+    panel.showModal();
+    expand.setAttribute('aria-pressed', 'true');
+    expand.setAttribute('aria-label', 'Cerrar vista ampliada');
+    expand.focus({ preventScroll: true });
+
+    removalObserver = new MutationObserver(() => {
+      if (!panel.isConnected) restorePage();
+    });
+    removalObserver.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  expand.addEventListener('click', () => {
+    if (previousPage) closeExpanded();
+    else openExpanded();
+  });
+
+  panel.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeExpanded();
+  });
+})();
+</script>
+</section>
+<!--8<-- [end:diagram]-->
+</body>
+</html>
